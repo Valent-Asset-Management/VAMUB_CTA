@@ -4,7 +4,7 @@ For a roll-adjusted price level P and each speed k = (n_short, n_long):
 
     x_k = EWMA_{1/n_short}(P) - EWMA_{1/n_long}(P)      EWMA with alpha = 1/n
     y_k = x_k / std_{63}(P)                              std of price levels, 3m
-    z_k = y_k / std_{252}(y_k)                           1y normalisation
+    z_k = y_k / std_{252}(y_k)                           1y normalization
     signal = sum_k w_k * R(z_k / a)                      R = response function
 
 parameters in data/signal_params.json. Note: json, not someone named Jason

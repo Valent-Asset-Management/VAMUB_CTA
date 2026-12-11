@@ -26,8 +26,7 @@ def session() -> blpapi.Session:
 
 
 def _next_event(s, quiet_since: float, waiting_for: str):
-    """Next event that carries messages. Raises if Bloomberg stays silent for QUIET_S or
-    the session ends, so a pull cannot wait forever."""
+    """pull cannot wait forever."""
     global _session
     while True:
         ev = s.nextEvent(WAIT_MS)
@@ -122,7 +121,7 @@ def bdh_many(jobs: list[tuple[str, str, str]], fields: list[str],
     """Concurrent single-security history requests: jobs = [(ticker, start, end)].
 
     Tickers that come back with an error or without any row are left out of the result;
-    pass a dict as `failed` to get them with the reason.
+    dict as `failed` to get them with the reason.
     """
     s = session()
     svc = s.getService("//blp/refdata")

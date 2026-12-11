@@ -1,29 +1,24 @@
 # Methodology
 
-Calculation methodology of the VAMUB_CTA model. The model replicates the commodity section of UBS's "CTAs' Positioning and Flows" (Q-Series). Everything was reverse-engineered from the published reports; no UBS code or data was used. This copy holds the calibrated parameters and runs from them; the calibration itself is not part of it.
+Calculation methodology of the VAMUB_CTA model. 
 
-Notation: `t` is the as-of session, `t−2w` is exactly 10 sessions earlier,
+Notation: `t` is the as-of session, `t−2w` is  10 sessions earlier,
 `t+2w` is 10 sessions ahead. All windows count trading sessions of the market
 itself, not calendar days.
 
 ## 1. Universe and data
 
-36 commodity futures markets in 5 sectors (energy 6, precious 4, industrial
-metals 7 incl. 6 LME, ags 16, livestock 3), defined in `cta/universe.py`.
-31 are the UBS-published markets; 5 are additions UBS does not cover (orange
-juice JO, London cocoa QC, oats O, rough rice RR, white sugar QW), marked
-`published=False` and shown with `*` in the report (see section 9).
 
-Per market, Bloomberg supplies (`scripts/pull_bbg.py`): front and 2nd generic
+
+Per market, Bloomberg (`scripts/pull_bbg.py`): front and 2nd generic
 prices, front-generic volume and open interest, the full contract chain with
-last-trade and first-notice dates, daily prices of every delivery month the
-model can hold, contract value per point and currency, the exchange holiday
+last-trade and first-notice dates, daily prices of  delivery month , contract value per point and currency, the exchange holiday
 calendar, and GBPUSD (for London cocoa's ADV). LME metals use the 3M forward
 plus the 1st–3rd monthly generics.
 
 ## 2. Rolled returns
 
-The model holds one futures contract at a time from the market's roll cycle
+holds one futures contract at a time from the market's roll cycle
 (`ROLL_CYCLE` in `cta/universe.py`, e.g. corn H/K/N/U/Z) and switches to the
 next one `roll_days` sessions before that contract's **roll reference**:
 
@@ -43,21 +38,21 @@ by counting the sessions up to it: weekdays less the market's exchange holidays
 (Bloomberg settlement calendar, `data/raw/holidays.csv`). A live run therefore
 rolls on the session that a later recalculation shows. A contract's prices are
 refreshed until they run through its roll reference, because with `roll_days`
-0 it is held through that session.
+0 it is held through that session. (importntn)
 
 The roll-adjusted price level used by the signal is `P_t = exp(Σ r)`, i.e. a
 continuous, scale-free price index.
 
 ## 3. Momentum signal — Signal (t), Signal (t−2w)
 
-Baz et al. (2015) structure, calibrated to 1,674 published signals
+calibrated
 (`data/signal_params.json`). For three speed
 pairs k = (8, 24), (16, 48), (32, 96):
 
 ```
 x_k = EWMA(P, α = 1/n_fast) − EWMA(P, α = 1/n_slow)     trend at speed k
 y_k = x_k / std_63(P)                                    scaled by 3m std of the price level
-z_k = y_k / std_252(y_k)                                 normalised over 1y
+z_k = y_k / std_252(y_k)                                 normalized over 1y
 s_k = R(z_k / 0.965),   R(z) = z / (1 + |z|^8)^(1/8)     smooth cap to [−1, +1]
 Signal = (s_1 + s_2 + s_3) / 3
 ```
@@ -89,17 +84,17 @@ Exp.Pos(t+2w) = Exp.Signal  / Exp.Vol   × K_i
   interpolated linearly (only reports from 2024 on, the 2022 report used an
   older book size); after the latest report it is held flat.
 
-Both were backed out of the published positions as
+Both were backed out of the published positions 
 `K = Position × Vol / Signal`; the
 L × S decomposition fits with a 0.25% median residual. All three positions
 use today's `K`, so position changes reflect signal and vol only.
 
 **Max Abs Pos Last 10y** = max over the last 10 years of |Signal / Vol(3m)|,
-scaled at today's `K_i` (approximate: UBS's position history starts earlier).
+scaled at today's `K_i` (approximate
 
 ## 6. ADV and %ADV
 
-ADV ($bn) is a static, dated table (`data/adv.csv`), recovered exactly from
+ADV ($bn) is a static, dated table (`data/adv.csv`),pulled from
 published Position / Position%ADV; each value applies from its report date
 until the next update.
 
@@ -134,55 +129,29 @@ each path (`cta/model.py: expected_signal`, `cta/signal.py:
 simulate_terminal_signal`):
 
 1. **Paths.** 2,000 paths of 10 daily log returns (1,000 normal draws plus
-   their mirror images, which cancels sampling noise in the mean).
+   inverse, which cancels sampling noise in the mean).
 2. **Size of moves.** daily sd `σ = 1.55 × Exp.Vol / √260`. The 1.55
    multiplier is calibrated: UBS's forecasts pull
    toward zero faster than a plain 2-week simulation at the 2m vol. Variants
    tested: 3m vs 2m vol, multipliers, horizons, fat-tailed (t4) shocks and
    bootstrapped historical returns; normal shocks at 1.55 × 2m vol fit best.
-3. **Drift.** each daily log return has mean `−σ²/2`. This is not estimated:
-   it makes the expected *price* equal today's price (E[e^r] = 1), because a
+3. **Drift.** each daily log return has mean `−σ²/2`.
+   it makes the expected price equal today's price (E[e^r] = 1), because a
    futures price is already the market's expectation of the future price. The
    forecast therefore assumes no trend continuation or reversal; for a 50%-vol
    market the drift is ~−0.6% over the two weeks.
 4. **Terminal signal.** each path is appended to the real price history and
    the full signal (section 3) is recomputed at t+2w — EWMAs, the 3m price std
-   and the 1y normalisation all roll forward with the simulated prices.
+   and the 1y normalization all roll forward with the simulated prices.
 5. **Exp. Signal** = mean of the 2,000 terminal signals.
 
 The simulation's only inputs are the market's price history and Exp. Vol.
 Its output feeds Exp. Pos. (section 5) and the expected flows (section 7).
-Fit vs the published forecasts: mean abs error 0.038 (level), 0.034 (change).
 
-## 9. Markets UBS does not publish
 
-The five added markets use the same returns, signal, vol and Monte Carlo
-engine. The three inputs UBS would otherwise reveal are derived:
 
-- **ADV** = 1-year mean of front-month daily traded notional in USD (volume ×
-  price × contract value per point, London cocoa converted with GBPUSD),
-  evaluated at the same table dates as UBS's updates (Sep 2022, Jan 2025) →
-  `data/adv_derived.csv`. On the 31 UBS markets this recipe matches the
-  UBS-implied ADV with a median ratio of 1.00 (typical error ~20%).
-  White sugar is scaled ×3.2, the median UBS / recipe ratio of raw Sugar and
-  Robusta, which UBS consistently puts at ~3× their front-month volume.
-- **Liquidity factor.** UBS's factors follow
-  `log2(L) = 1.42 + 0.55 × log2(ADV_2022 $bn)` (roughly L ∝ √ADV; exact tier
-  for 87% of UBS markets), rounded to a power of 2. Because √ADV oversizes very
-  thin markets, L is capped (rounded down to a power of 2) so that
-  `L / ADV_bn` stays within UBS's largest ratio among markets above the L
-  floor (soybean oil, ~4.9). Result: London cocoa 1, white sugar 2, orange
-  juice 1/4, rough rice 1/16, oats 1/32 → `data/liquidity_derived.csv`. Their
-  typical positions are 22–39% of ADV, in line with UBS's markets.
-- **Roll days** = median of analogous calibrated markets (London cocoa like
-  Cocoa, white sugar like Sugar, orange juice like the US softs, oats and
-  rough rice like the CBOT grains). A volume-crossover alternative was tested
-  on the UBS markets and was no more accurate (3.0 vs 2.8 sessions error).
 
-Their signals and vols are as reliable as the published markets'; their $mn
-positions and %ADV cannot be validated against UBS.
-
-## 10. As-of dates
+## 9. As-of dates
 
 Each UBS report's as-of date is its last close 1–2 sessions before
 publication (`data/asof_dates.csv`, pinned by matching the three published
@@ -195,7 +164,7 @@ date in the last 120 days whose `S_t` has changed.
 
 ## 11. Market detail and forward scenarios (`UBS_BASIC_CTA = false`)
 
-An extension beyond the UBS framework (`cta/detail.py`), not calibrated to UBS.
+ (`cta/detail.py`), not calibrated to UBS because they dont produce it
 Per market it shows six forward price scenarios over the 2-week horizon and
 the CTA position along each:
 
@@ -211,7 +180,7 @@ MC bottom  bottom 25% of the same paths
 
 The first four scenarios simulate 400 antithetic Brownian bridges: random
 daily returns at the scenario's sd, pinned so every path ends exactly at its
-target. The noise keeps realised vol realistic; a straight-line path would
+target. The noise keeps realized vol realistic; a straight-line path would
 have no daily variance and shrink Vol(3m), inflating positions. The MC
 quartile scenarios instead draw 1,600 paths exactly like the Monte Carlo
 forecast (section 8: 1.55 × vol, drift −σ²/2) and keep the 400 in the top or
@@ -236,12 +205,4 @@ signal, flow and position charts. The report lists each method under the table
 of contents (`WALK_METHODS` in `scripts/daily_report.py`) and ends with a
 methodology footnote (`WALK_FOOTNOTE`).
 
-## 12. Portfolio scale after the last report
 
-`S_t` comes from the UBS reports. This copy does not ingest them, so `S_t`
-stays at the value of the 9 Dec 2026 report (37.85, as-of 7 Dec 2026) on every
-later date. Signals, vols and the Monte Carlo forecast do not depend on it;
-$mn positions, %ADV and flows scale with it. To change it, add a
-row to `data/portfolio_scaling.csv` and its as-of date to
-`data/asof_dates.csv`; the next daily run recalculates the stored metrics of
-the dates it moves.

@@ -8,7 +8,7 @@ Outputs reports/<asof>/part1.csv, part2.csv, report.txt (and charts.png).
 Run scripts/pull_bbg.py --refresh first to extend the data to recent dates.
 
 Position scale: Position($mn) = Signal / Vol(3m) x L_i x S_t, with liquidity
-weights L_i calibrated exactly and the portfolio scale S_t interpolated between
+weights L_i calibrated  and the portfolio scale S_t interpolated between
 the calibration reports (flat beyond them) unless --scaling is given.
 """
 

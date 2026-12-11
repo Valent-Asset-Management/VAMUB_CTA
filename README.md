@@ -1,10 +1,10 @@
 # VAMUB_CTA
 
-UBS-like CTA positioning model for 36 commodity futures markets. Runs from the calibrated parameters in `data/`; everything it reads and writes stays in this folder.
+
 
 ## Scripts
 
-`scripts/daily_run.ps1` (Bloomberg refresh, report), using the `vamub_cta_venv` venv in this folder. If the Bloomberg refresh fails, the report is built from cached data.
+`scripts/daily_run.ps1` (Bloomberg refresh, report),  `vamub_cta_venv` venv . If the Bloomberg refresh fails, the report is built from cached data.
 
 | Script | Purpose |
 |---|---|

@@ -104,15 +104,14 @@ def _holiday_table() -> pd.DataFrame:
 
 @lru_cache(maxsize=64)
 def holidays(name: str) -> np.ndarray:
-    """Exchange holidays of the market (Bloomberg settlement calendar); empty if not pulled."""
+    """Exchange holidays """
     h = _holiday_table()
     return np.sort(h.loc[h["name"] == name, "date"].values.astype("M8[D]"))
 
 
 def sessions_ahead(name: str, last, dates) -> np.ndarray:
     """Sessions from the last session in the data to the first session on or after each
-    later date: weekdays that are not exchange holidays. Without a holiday calendar this
-    is a plain weekday count."""
+    later date. Session session"""
     first = (pd.Timestamp(last) + pd.Timedelta(days=1)).date()
     return 1 + np.busday_count(first, np.asarray(dates, dtype="M8[D]"), holidays=holidays(name))
 
@@ -146,13 +145,7 @@ def _third_wednesdays(start, end) -> pd.DatetimeIndex:
 def _lme_switch_rows(name: str) -> np.ndarray:
     """Row of every switch day in the market's LME generics calendar.
 
-    A switch day lies a fixed number of sessions from the third Wednesday; the offset is
-    the one that best explains the jumps of the 1st generic and is fitted only on third
-    Wednesdays that are in the data. Third Wednesdays after the last session (the rest of
-    this month and next month) are placed by counting the sessions up to them
-    (`sessions_ahead`), as `rolled` does for roll references, so their switch rows can be
-    >= len(calendar): that switch is still ahead and only times the move into the 2nd
-    generic.
+    
     """
     m = market(name)
     g = lme_generics()
@@ -217,9 +210,7 @@ def lme_rolled(name: str, roll_days: int = 0) -> pd.DataFrame:
 def rolled(name: str, roll_days: int = 5, cycle: str | None = None) -> pd.DataFrame:
     """joined position in roll-cycle contracts (`cycle` overrides ROLL_CYCLE).
 
-    Columns: ret (daily log return of the held contract), px (cnct 
-    px), next_px (next contract price), t_gap (years between the held
-    and next contract's dates), contract (held at close).
+
     """
     inst = BY_NAME[name]
     if not inst.root:
@@ -271,7 +262,7 @@ def rolled(name: str, roll_days: int = 5, cycle: str | None = None) -> pd.DataFr
 
 
 def carry(name: str, roll_days: int = 5) -> pd.Series:
-    """Annualised log roll yield implied by held vs next contract (+ = backwardation)."""
+    """Annualized log roll yield implied by held vs next contract (+ = backwardation)."""
     r = rolled(name, roll_days)
     if "next_px" not in r:
         return pd.Series(0.0, index=r.index)

@@ -20,7 +20,7 @@ import pandas as pd
 from . import conventions as cv
 from . import db
 from .signal import load_spec, signal_series, simulate_terminal_signal
-from .universe import BY_NAME, NAMES
+from .universe import BY_NAME, NAMES, seed_name
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -94,8 +94,8 @@ def _signals(name: str) -> pd.DataFrame:
 def _vols(name: str) -> pd.DataFrame:
     c = cv.conventions()
     r = cv.returns(name)
-    return pd.DataFrame({"vol3m": cv.realised_vol(r, c["vol_window"]),
-                         "vol2m": cv.realised_vol(r, c["exp_vol_window"])})
+    return pd.DataFrame({"vol3m": cv.realized_vol(r, c["vol_window"]),
+                         "vol2m": cv.realized_vol(r, c["exp_vol_window"])})
 
 
 @lru_cache(maxsize=1)
@@ -108,13 +108,13 @@ def expected_signal(name: str, pos: int, exp_vol: float, n_paths: int | None = N
     """Monte Carlo mean of the signal two weeks ahead.
 
     Paths are centered on the forward: log returns get drift -sigma^2/2 . The path vol is the
-    2m realised vol times a multiplier calibrated to the published forecasts.
+    2m realized vol times a multiplier calibrated to the published forecasts.
     """
     c, mp = cv.conventions(), mc_params()
     H = c["flow_horizon"]
     n_paths = n_paths or mp["n_paths"]
-    sd = mp["vol_mult"] * exp_vol / np.sqrt(c["annualisation"])
-    rng = np.random.default_rng(seed + zlib.crc32(name.encode()))
+    sd = mp["vol_mult"] * exp_vol / np.sqrt(c["annualization"])
+    rng = np.random.default_rng(seed + zlib.crc32(seed_name(name).encode()))
     eps = rng.standard_normal((n_paths // 2, H))
     eps = np.concatenate([eps, -eps])  # antithetic
     sims = -0.5 * sd * sd + sd * eps

@@ -1,17 +1,5 @@
-"""Daily interactive HTML report of the CTA commodity model.
+"""Daily HTML report .
 
-Follows the Valent HTML report standard
-(F:\\GIT\\VALENT_KNOWLEGE_REFERENCES\\VALENT_HTML_REPORT_SPEC.md): navy header bar
-with slate accent and white logo, Aptos font stack, Plotly loaded once in
-<head>, 40px content margins, standard footer.
-
-Sections (figure numbers refer to the UBS biweekly):
-  1. Quick refresher for a reference market               (Fig 55)
-  2. Signals today vs forecast, all commodities           (Fig 1, commodities)
-  3. Positions and expected flows %ADV, all commodities   (Fig 2, commodities)
-  4. Signal today vs expected change                      (Fig 5, commodities)
-  5-8. Ranked signals, positions/flows, flow decomposition, positions %ADV (Figs 56-59)
-  9-10. Model detailed output Part 1 / Part 2              (Figs 60, 61)
 
     python scripts\\daily_report.py [--asof YYYY-MM-DD] [--scaling S] [--out FOLDER]
 
@@ -86,7 +74,7 @@ def _robust_limit(values):
 
 
 def _clip_note_anns(cats, vals, lim, horizontal=True) -> list[dict]:
-    """Annotations labelling bars that run past the axis limit with their true value."""
+    """Annotations labeling bars that run past the axis limit with their true value."""
     anns = []
     for c, v in zip(cats, vals):
         if np.isfinite(v) and abs(v) > lim:
@@ -168,10 +156,10 @@ LABEL_PX, LABEL_H, MARKER_R = 5.9, 14, 7  # approx. text width per char / height
 def place_labels(pts, labels, w, h, obstacles=()):
     """Choose a non-overlapping label box for every point (pixel coordinates, y down).
 
-    Greedy: most crowded points first; each label tries 8 directions at growing
+    most crowded points first; each label tries 8 directions at growing
     distances and takes the first box that overlaps no placed label, no marker,
     no obstacle and stays inside the plot. Returns [(dx, dy, ok)] per point,
-    where (dx, dy) is the label-centre offset from the point.
+    where (dx, dy) is the label-center offset from the point.
     """
     n = len(pts)
     pts = np.asarray(pts, float)
@@ -193,7 +181,7 @@ def place_labels(pts, labels, w, h, obstacles=()):
         best = None
         for dist in (4, 14, 26, 40, 56, 76, 100, 130):
             for a in angles:
-                # push the box centre out so its near edge sits `dist` from the point
+                # push the box center out so its near edge sits `dist` from the point
                 cx = pts[i][0] + np.cos(a) * (dist + wd / 2 * abs(np.cos(a)) + MARKER_R)
                 cy = pts[i][1] - np.sin(a) * (dist + ht / 2 * abs(np.sin(a)) + MARKER_R)
                 b = box(cx, cy, wd, ht)
@@ -370,7 +358,7 @@ def chart_flow_decomp(s, scen=None):
 
 
 def _asym_label(up, down) -> tuple[str, str]:
-    """Ratio label and colour for buying in Up 2 sigma (`up`) vs selling in Down 2 sigma (`down`)."""
+    """Ratio label and color for buying in Up 2 sigma (`up`) vs selling in Down 2 sigma (`down`)."""
     buy, sell = up, -down
     if min(buy, sell) < 0.1:
         return "one-sided", SLATE
@@ -421,11 +409,8 @@ ARROW_RIGHT, ARROW_LEFT = "#1b9e77", "#d95f02"   # moving right (green) / left (
 
 
 def _move_arrows(cats, start, end, span, lim=None) -> list[dict]:
-    """Solid arrows from each `start` marker to its `end` marker, coloured by direction.
+    """Solid arrows from each `start` marker to its `end` marker, colored by direction.
 
-    GRAD_JS fades each shaft from tail to head once plotly has drawn it. Values are clipped
-    to +-lim when given; `span` is the axis width in data units (moves under 2% of it get
-    no arrow).
     """
     clip = (lambda v: float(np.clip(v, -lim, lim))) if lim else float
     anns = []
@@ -493,8 +478,7 @@ def chart_pos_adv_ranked(s, scen=None):
     """Fig 59: positions as %ADV -- current bar, past and expected markers.
 
     `scen` ({label: frame}) adds a selector that swaps the diamonds between
-    the MC expectation and each forward walk's position at t+2w, with faint
-    arrows from each circle to its diamond.
+    the MC expectation and each forward walk's position at t+2w, 
     """
     colors = [NAVY if v >= 0 else SHORT for v in s["pos_adv_t"]]
     fig = go.Figure([
@@ -823,7 +807,7 @@ WALK_FOOTNOTE = ("<div class='walk-footnote'><b>Forward-walk methodology.</b> Wa
                  "unchanged, but uses twice the daily sd. MC top / bottom 25% keep the top / bottom quartile "
                  "(400 of 1,600) of UBS Standard Method paths ranked by price at t+2w. Along every simulated "
                  "path, the momentum signal and "
-                 "3m realised vol are recomputed each session; liquidity factor, portfolio scaling and ADV are "
+                 "3m realized vol are recomputed each session; liquidity factor, portfolio scaling and ADV are "
                  "held at today's values. Chart dropdowns use 400-path average terminal signal/position/flow "
                  "values. The Market detail panel shows one representative random walk path per scenario, "
                  "chosen because it is the simulation whose positions stayed closest to the 400-path average. "

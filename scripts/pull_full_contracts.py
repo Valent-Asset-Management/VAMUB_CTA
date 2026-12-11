@@ -1,8 +1,7 @@
 """Pull full-life daily histories of every listed delivery month for selected markets.
 
 Needed to test alternative roll cycles (which months the CTA holds). Writes
-data/raw/contracts_full.parquet. Delivery months of one market count as one
-instrument, so this does not add to the instrument count.
+data/raw/contracts_full.parquet. 
 
     python scripts/pull_full_contracts.py SoybeanMeal Soybean LeanHogs ...
 """

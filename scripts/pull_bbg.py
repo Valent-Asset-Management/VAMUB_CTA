@@ -7,15 +7,7 @@ Per LME metal: 3M forward PX_LAST and LME 1st generic volume/OI.
 Per LME metal: 2nd/3rd monthly generics; per roll-cycle contract: PX_LAST.
 FX: daily USD rates for the non-USD quote currencies (ADV conversion).
 
-Output: data/raw/prices.parquet (long format), lme_generics.parquet,
-contracts.parquet, expiries.csv, static.csv, holidays.csv, fx.parquet. Re-running only
-fetches what is missing; --refresh extends histories to --end; --force re-pulls
-everything; --names pulls only the listed markets and merges them into the cache.
 
-Reference data (expiries.csv, static.csv, holidays.csv) is also brought up to date by
---refresh once a file is REFERENCE_DAYS old: new listings and the dates of contracts
-still ahead, contract values, and the exchange holiday calendars. A refresh ends with
-a check that every contract the model holds has a price for the market's last session.
 """
 
 import argparse

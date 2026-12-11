@@ -11,7 +11,7 @@ sigma_d = Exp.Vol / sqrt(260) and the H-day move sigma_H = sigma_d x sqrt(H):
     mc_bot  bottom 25% of the same paths
 
 The first four scenarios simulate n antithetic Brownian bridges: random daily returns
-pinned to the scenario's end point, so realised vol stays realistic along the path.
+pinned to the scenario's end point, so realized vol stays realistic along the path.
 The MC quartiles draw 4n antithetic paths like model.expected_signal
 (daily sd = vol_mult x Exp.Vol / sqrt(260), drift -sd^2/2) and keep the n paths in the
 top / bottom quartile of the terminal price. On every path the signal and Vol(3m) are
@@ -32,6 +32,7 @@ import pandas as pd
 from . import conventions as cv
 from . import model
 from .signal import load_spec, signal_along_path
+from .universe import seed_name
 
 SCENARIOS = {"up2": "Up 2\u03c3", "down2": "Down 2\u03c3", "trend": "Trend continuation",
              "side2x": "Sideways, 2x vol", "mc_top": "MC top 25%", "mc_bot": "MC bottom 25%"}
@@ -69,11 +70,11 @@ def scenarios(name: str, pos: int, exp_vol: float, K: float, n_paths: int = N_PA
     average, 
     """
     c = cv.conventions()
-    H, ann, W = c["flow_horizon"], c["annualisation"], c["vol_window"]
+    H, ann, W = c["flow_horizon"], c["annualization"], c["vol_window"]
     r = cv.returns(name)
     r_hist = r.values[: pos + 1]
     sd = exp_vol / np.sqrt(ann)
-    rng = np.random.default_rng(seed + zlib.crc32(name.encode()))
+    rng = np.random.default_rng(seed + zlib.crc32(seed_name(name).encode()))
     eps = rng.standard_normal((n_paths // 2, H))
     eps = np.concatenate([eps, -eps]) * sd  # antithetic
     walk = np.cumsum(eps, axis=1)
@@ -116,11 +117,11 @@ def scenarios(name: str, pos: int, exp_vol: float, K: float, n_paths: int = N_PA
 def ladder(name: str, pos: int, exp_vol: float, K: float) -> pd.DataFrame:
     """Position if tomorrow's close is today's price x exp(k x daily sd), k in LADDER_K."""
     c = cv.conventions()
-    sd = exp_vol / np.sqrt(c["annualisation"])
+    sd = exp_vol / np.sqrt(c["annualization"])
     r = cv.returns(name)
     lr = (LADDER_K * sd)[:, None]
     sig = signal_along_path(r, pos, lr, load_spec())[:, 0]
-    vol = _vol_along(r.values[: pos + 1], lr, c["vol_window"], c["annualisation"])[:, 0]
+    vol = _vol_along(r.values[: pos + 1], lr, c["vol_window"], c["annualization"])[:, 0]
     return pd.DataFrame({"k": LADDER_K, "px_rel": np.exp(lr[:, 0]), "pos": sig / vol * K})
 
 

@@ -55,7 +55,7 @@ UNIVERSE: list[Instrument] = [
     # Industrial metals
     Instrument("Copper", "Industrials", "HG"),
     Instrument("LmeCopper", "Industrials", None, "LMCADS03 Comdty", "LP1 Comdty"),
-    Instrument("Aluminium", "Industrials", None, "LMAHDS03 Comdty", "LA1 Comdty"),
+    Instrument("Aluminum", "Industrials", None, "LMAHDS03 Comdty", "LA1 Comdty"),
     Instrument("Zinc", "Industrials", None, "LMZSDS03 Comdty", "LX1 Comdty"),
     Instrument("LmeLead", "Industrials", None, "LMPBDS03 Comdty", "LL1 Comdty"),
     Instrument("LmeTin", "Industrials", None, "LMSNDS03 Comdty", "LT1 Comdty"),
@@ -87,3 +87,11 @@ BY_NAME = {i.name: i for i in UNIVERSE}
 NAMES = [i.name for i in UNIVERSE]
 UBS_NAMES = [i.name for i in UNIVERSE if i.published]
 DERIVED_NAMES = [i.name for i in UNIVERSE if not i.published]
+
+# Monte Carlo and scenario seeds come from the market name; markets renamed after their
+# results were stored keep their original seed name so the random draws stay the same.
+SEED_NAMES = {"Aluminum": "Aluminium"}
+
+
+def seed_name(name: str) -> str:
+    return SEED_NAMES.get(name, name)

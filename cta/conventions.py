@@ -1,4 +1,4 @@
-"""Calibrated conventions shared by the model (written by scripts/pin_conventions.py). This is important"""
+"""Calibrated conventions shared by the model (written by scripts/pin_conventions.py). This is important, for real"""
 
 import json
 from functools import lru_cache
@@ -46,7 +46,7 @@ def rolled_cached(name: str, rd: int, cycle: str | None = None) -> pd.DataFrame:
 
 @lru_cache(maxsize=64)
 def rolled(name: str) -> pd.DataFrame:
-    """Rolled series at the calibrated roll offset and cycle (cached on disk)."""
+    """Rolled series at the calibrated roll offset and cycle (cached)."""
     return rolled_cached(name, roll_days(name), roll_cycle(name))
 
 
@@ -54,8 +54,8 @@ def returns(name: str) -> pd.Series:
     return rolled(name)["ret"]
 
 
-def realised_vol(r: pd.Series, window: int) -> pd.Series:
-    return r.rolling(window).std() * np.sqrt(conventions()["annualisation"])
+def realized_vol(r: pd.Series, window: int) -> pd.Series:
+    return r.rolling(window).std() * np.sqrt(conventions()["annualization"])
 
 
 def asof_position(index: pd.DatetimeIndex, asof) -> int:

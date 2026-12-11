@@ -1,7 +1,7 @@
 {
   "vol_window": 75,
   "exp_vol_window": 50,
-  "annualisation": 260,
+  "annualization": 260,
   "flow_horizon": 10,
   "roll_days": {
     "Crude": 0,
@@ -16,7 +16,7 @@
     "Palladium": 8,
     "Copper": 12,
     "LmeCopper": 3,
-    "Aluminium": 0,
+    "Aluminum": 0,
     "Zinc": 0,
     "LmeLead": 0,
     "LmeTin": 3,
