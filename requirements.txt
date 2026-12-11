@@ -1,0 +1,8 @@
+--extra-index-url https://blpapi.bloomberg.com/repository/releases/python/simple/
+blpapi==3.26.9.1
+numpy==2.4.6
+pandas==3.0.6
+plotly==7.1.0
+pyarrow==26.0.0
+scipy==1.17.1
+matplotlib==3.11.2

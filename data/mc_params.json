@@ -1,0 +1,9 @@
+{
+  "vol": "vol2m",
+  "vol_mult": 1.55,
+  "horizon": 10,
+  "dist": "normal",
+  "n_paths": 2000,
+  "fit_mae_level": 0.03781884520647589,
+  "fit_mae_change": 0.033948754792284166
+}
